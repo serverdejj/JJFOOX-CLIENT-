@@ -11,3 +11,6 @@ Instala Fabric para Minecraft 1.21.11 y Fabric API compatible. Copia el JAR comp
 
 ## Estado
 Código fuente sin compilación ni prueba de juego en el entorno de creación. Puede requerir ajustes de API o versiones de dependencias. No se distribuyen archivos de Minecraft ni se solicita ninguna contraseña.
+
+## 0.5.0
+SHIFT derecho > módulos > botón +: estilo individual con escala, color (paleta), opacidad, borde, fondo, sombra y esquinas. El editor usa las dimensiones escaladas; los bordes dorados solo aparecen al arrastrar. Ajustes controla transparencia del menú. Los perfiles anteriores se conservan. Requiere compilar y probar en Minecraft; launcher y rendimiento se actualizan por separado.
