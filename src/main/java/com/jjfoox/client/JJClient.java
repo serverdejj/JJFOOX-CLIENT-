@@ -33,8 +33,6 @@ public final class JJClient implements ClientModInitializer {
  static int y(int i,int h){return Math.max(0,Math.min(ys[i],h-widgetHeight(i)));}
  static void reset(){for(int i=0;i<4;i++){xs[i]=8;ys[i]=8+i*18;}save();}
  private boolean wasDown;
- private boolean zoomDown;
- private int previousFov=-1;
  public void onInitializeClient(){
   load();
   ClientTickEvents.END_CLIENT_TICK.register(c->{
@@ -42,22 +40,13 @@ public final class JJClient implements ClientModInitializer {
    if(down&&!wasDown&&c.screen==null) c.setScreen(new ModsScreen());
    wasDown=down;
 
-   boolean zoom = c.screen==null && com.mojang.blaze3d.platform.InputConstants.isKeyDown(c.getWindow(), GLFW.GLFW_KEY_C);
-   try{
-    if(zoom && !zoomDown){
-     previousFov = ((Integer)c.options.fov().get()).intValue();
-     c.options.fov().set(30);
-    }else if(!zoom && zoomDown && previousFov>0){
-     c.options.fov().set(previousFov);
-     previousFov=-1;
-    }
-    zoomDown=zoom;
-   }catch(Throwable ignored){}
+   CameraFeatures.tick(c);
+   DiscordPresence.tick(c);
   });
   HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,Identifier.fromNamespaceAndPath("jjfooxclient","hud"),(g,t)->draw(g));
  }
- static void load(){try {Properties p=new Properties();try(var in=Files.newInputStream(CONFIG)){p.load(in);}for(int i=0;i<NAMES.length;i++){enabled[i]=Boolean.parseBoolean(p.getProperty(NAMES[i],"true"));xs[i]=Integer.parseInt(p.getProperty("x."+i,"8"));ys[i]=Integer.parseInt(p.getProperty("y."+i,Integer.toString(8+i*18)));}opacity=clamp(read(p,"opacity",180),0,255);menuAlpha=clamp(read(p,"menuAlpha",176),60,255);for(int i=0;i<4;i++){scale[i]=clamp(read(p,"scale."+i,100),50,200);text[i]=read(p,"text."+i,CREAM)|0xff000000;bg[i]=read(p,"bg."+i,NAVY)|0xff000000;alpha[i]=clamp(read(p,"alpha."+i,opacity),0,255);border[i]=read(p,"border."+i,GOLD)|0xff000000;thick[i]=clamp(read(p,"thick."+i,0),0,3);shadow[i]=Boolean.parseBoolean(p.getProperty("shadow."+i,"false"));background[i]=Boolean.parseBoolean(p.getProperty("background."+i,"true"));rounded[i]=Boolean.parseBoolean(p.getProperty("rounded."+i,"true"));}}catch(Exception ignored){}}
- static void save(){try {Properties p=new Properties();for(int i=0;i<NAMES.length;i++){p.setProperty(NAMES[i],Boolean.toString(enabled[i]));p.setProperty("x."+i,Integer.toString(xs[i]));p.setProperty("y."+i,Integer.toString(ys[i]));}p.setProperty("opacity",Integer.toString(opacity));p.setProperty("menuAlpha",Integer.toString(menuAlpha));for(int i=0;i<4;i++){p.setProperty("scale."+i,""+scale[i]);p.setProperty("text."+i,""+text[i]);p.setProperty("bg."+i,""+bg[i]);p.setProperty("alpha."+i,""+alpha[i]);p.setProperty("border."+i,""+border[i]);p.setProperty("thick."+i,""+thick[i]);p.setProperty("shadow."+i,""+shadow[i]);p.setProperty("background."+i,""+background[i]);p.setProperty("rounded."+i,""+rounded[i]);}Files.createDirectories(CONFIG.getParent());try(var out=Files.newOutputStream(CONFIG)){p.store(out,"DODO CLIENT");}}catch(java.io.IOException e){System.err.println("JJFOOX config: "+e);}}
+ static void load(){try {Properties p=new Properties();try(var in=Files.newInputStream(CONFIG)){p.load(in);}CameraFeatures.load(p);DiscordPresence.load(p);for(int i=0;i<NAMES.length;i++){enabled[i]=Boolean.parseBoolean(p.getProperty(NAMES[i],"true"));xs[i]=Integer.parseInt(p.getProperty("x."+i,"8"));ys[i]=Integer.parseInt(p.getProperty("y."+i,Integer.toString(8+i*18)));}opacity=clamp(read(p,"opacity",180),0,255);menuAlpha=clamp(read(p,"menuAlpha",176),60,255);for(int i=0;i<4;i++){scale[i]=clamp(read(p,"scale."+i,100),50,200);text[i]=read(p,"text."+i,CREAM)|0xff000000;bg[i]=read(p,"bg."+i,NAVY)|0xff000000;alpha[i]=clamp(read(p,"alpha."+i,opacity),0,255);border[i]=read(p,"border."+i,GOLD)|0xff000000;thick[i]=clamp(read(p,"thick."+i,0),0,3);shadow[i]=Boolean.parseBoolean(p.getProperty("shadow."+i,"false"));background[i]=Boolean.parseBoolean(p.getProperty("background."+i,"true"));rounded[i]=Boolean.parseBoolean(p.getProperty("rounded."+i,"true"));}}catch(Exception ignored){}}
+ static void save(){try {Properties p=new Properties();CameraFeatures.save(p);DiscordPresence.save(p);for(int i=0;i<NAMES.length;i++){p.setProperty(NAMES[i],Boolean.toString(enabled[i]));p.setProperty("x."+i,Integer.toString(xs[i]));p.setProperty("y."+i,Integer.toString(ys[i]));}p.setProperty("opacity",Integer.toString(opacity));p.setProperty("menuAlpha",Integer.toString(menuAlpha));for(int i=0;i<4;i++){p.setProperty("scale."+i,""+scale[i]);p.setProperty("text."+i,""+text[i]);p.setProperty("bg."+i,""+bg[i]);p.setProperty("alpha."+i,""+alpha[i]);p.setProperty("border."+i,""+border[i]);p.setProperty("thick."+i,""+thick[i]);p.setProperty("shadow."+i,""+shadow[i]);p.setProperty("background."+i,""+background[i]);p.setProperty("rounded."+i,""+rounded[i]);}Files.createDirectories(CONFIG.getParent());try(var out=Files.newOutputStream(CONFIG)){p.store(out,"DODO CLIENT");}}catch(java.io.IOException e){System.err.println("JJFOOX config: "+e);}}
  static String value(int i,Minecraft c){return switch(i){case 0->"FPS: "+c.getFps();case 1->c.player==null?"XYZ: 0 / 0 / 0":String.format(java.util.Locale.ROOT,"XYZ: %.0f / %.0f / %.0f",c.player.getX(),c.player.getY(),c.player.getZ());case 2->{var info=c.player==null||c.getConnection()==null?null:c.getConnection().getPlayerInfo(c.player.getUUID());yield "Ping: "+(info==null?"--":info.getLatency())+" ms";}default->"WASD";};}
  static int baseWidth(int i,Minecraft c){return i==3?64:c.font.width(value(i,c))+12;}
  static int widgetWidth(int i,Minecraft c){return scaled(i,baseWidth(i,c));}
