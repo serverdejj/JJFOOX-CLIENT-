@@ -1,13 +1,26 @@
 package com.jjfoox.client;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 public final class ModsScreen extends Screen {
+ private static final String[] DESC={"Fotogramas por segundo","Tu posicion en el mundo","Latencia del servidor","Visualizacion de teclas"};
+ private static final String[] ICON={"FPS","XYZ","MS","W"};
+ private int tab=0;
  public ModsScreen(){super(Component.literal("JJFOOX CLIENT"));}
- @Override protected void init(){int w=Math.min(260,width-24);int x=(width-w)/2;int y=height/2-45;for(int i=0;i<JJClient.NAMES.length;i++){final int n=i;addRenderableWidget(Button.builder(label(n),b->{JJClient.enabled[n]=!JJClient.enabled[n];JJClient.save();b.setMessage(label(n));}).bounds(x,y+i*24,w,20).build());}addRenderableWidget(Button.builder(Component.literal("Volver"),b->onClose()).bounds(x,y+104,w,20).build());}
- private Component label(int n){return Component.literal(JJClient.NAMES[n]+"  |  "+(JJClient.enabled[n]?"ACTIVADO":"DESACTIVADO"));}
- @Override public void render(GuiGraphics g,int mx,int my,float delta){g.fill(0,0,width,height,JJClient.NAVY);int w=Math.min(284,width-8);int x=(width-w)/2;int y=height/2-89;g.fill(x,y+5,x+w,y+180,JJClient.BROWN);g.fill(x,y,x+w,y+174,JJClient.GOLD);g.fill(x+4,y+4,x+w-4,y+170,JJClient.NAVY);g.drawCenteredString(font,"JJFOOX CLIENT",width/2,y+12,JJClient.GOLD);g.drawCenteredString(font,"MODS / v0.1.0",width/2,y+26,JJClient.CREAM);super.render(g,mx,my,delta);}
+ private int left(){return Math.max(6,(width-480)/2);}
+ private int right(){return width-left();}
+ private int top(){return Math.max(6,(height-230)/2);}
+ private int cw(){return (right()-left()-30)/2;}
+ private boolean hit(double x,double y,int l,int t,int w,int h){return x>=l&&x<l+w&&y>=t&&y<t+h;}
+ static void panel(GuiGraphics g,int x,int y,int w,int h,int color){g.fill(x+3,y,x+w-3,y+h,color);g.fill(x,y+3,x+3,y+h-3,color);g.fill(x+w-3,y+3,x+w,y+h-3,color);}
+ @Override public void renderBackground(GuiGraphics g,int x,int y,float d){}
+ @Override public void render(GuiGraphics g,int mx,int my,float delta){int l=left(),r=right(),t=top(),w=r-l;g.fill(0,0,width,height,0x30000000);panel(g,l,t,w,218,0xb014243d);g.fill(l+12,t+30,r-12,t+31,0x80cc9417);g.drawString(font,"JJFOOX CLIENT",l+12,t+11,JJClient.GOLD,false);g.drawString(font,"X",r-17,t+11,JJClient.CREAM,false);
+ String[] tabs={"MODULOS","AJUSTES","EDITOR HUD"};for(int i=0;i<3;i++){int x=l+12+i*(w-24)/3;int tw=(w-30)/3;panel(g,x,t+39,tw,22,i==tab?0xb0cc9417:0x9038251d);g.drawCenteredString(font,tabs[i],x+tw/2,t+46,i==tab?JJClient.BROWN:JJClient.CREAM);}
+ if(tab==0){for(int i=0;i<4;i++){int x=l+12+(i%2)*(cw()+6),y=t+70+(i/2)*65;boolean en=JJClient.enabled[i];boolean hover=hit(mx,my,x,y,cw(),59);panel(g,x,y,cw(),59,hover?0xe038251d:0xa038251d);g.fill(x+4,y+5,x+6,y+54,en?JJClient.GOLD:0xff657083);panel(g,x+11,y+9,32,23,0xa0cc9417);g.drawCenteredString(font,ICON[i],x+27,y+17,JJClient.CREAM);g.drawString(font,JJClient.NAMES[i],x+11,y+35,JJClient.CREAM,false);if(cw()>145)g.drawString(font,DESC[i],x+11,y+46,0xffd2c3aa,false);int sx=x+cw()-37;panel(g,sx,y+11,29,13,en?JJClient.GOLD:0xff586375);panel(g,sx+(en?16:2),y+13,11,9,JJClient.CREAM);}}
+ else{g.drawCenteredString(font,"Opacidad del HUD: "+Math.round(JJClient.opacity/255f*100)+"%",width/2,t+90,JJClient.CREAM);panel(g,l+20,t+110,w-40,14,0x9038251d);g.fill(l+20,t+110,l+20+(w-40)*JJClient.opacity/255,t+124,JJClient.GOLD);g.drawCenteredString(font,"Haz clic en la barra para ajustar",width/2,t+139,JJClient.CREAM);g.drawCenteredString(font,"Restablecer HUD",width/2,t+173,JJClient.GOLD);}
+ }
+ @Override public boolean mouseClicked(MouseButtonEvent e,boolean dbl){if(e.button()!=0)return false;double x=e.x(),y=e.y();int l=left(),r=right(),t=top(),w=r-l;if(hit(x,y,r-25,t,25,30)){onClose();return true;}for(int i=0;i<3;i++)if(hit(x,y,l+12+i*(w-24)/3,t+39,(w-30)/3,22)){if(i==2)minecraft.setScreen(new HudScreen());else tab=i;return true;}if(tab==0){for(int i=0;i<4;i++)if(hit(x,y,l+12+i%2*(cw()+6),t+70+i/2*65,cw(),59)){JJClient.enabled[i]=!JJClient.enabled[i];JJClient.save();return true;}}else{if(hit(x,y,l+20,t+110,w-40,14)){JJClient.opacity=Math.max(40,Math.min(240,(int)((x-l-20)*255/(w-40))));JJClient.save();return true;}if(hit(x,y,l+20,t+160,w-40,25)){JJClient.reset();return true;}}return false;}
  @Override public boolean isPauseScreen(){return false;}
 }
