@@ -1,1 +1,1 @@
-{"schemaVersion":1,"id":"jjfooxclient","version":"0.5.0","name":"JJFOOX CLIENT","environment":"client","entrypoints":{"client":["com.jjfoox.client.JJClient"]},"depends":{"fabricloader":">=0.18.1","minecraft":"1.21.11","java":">=21","fabric-api":"*"}}
+{"schemaVersion":1,"id":"jjfooxclient","version":"0.6.0","name":"Dodo Client","environment":"client","entrypoints":{"client":["com.jjfoox.client.JJClient"]},"depends":{"fabricloader":">=0.18.1","minecraft":"1.21.11","java":">=21","fabric-api":"*"}}

@@ -6,7 +6,7 @@ import net.minecraft.network.chat.Component;
 public final class StyleScreen extends Screen {
  private final int i;
  private static final int[] COLORS={0xffffffff,JJClient.CREAM,JJClient.GOLD,0xffff5555,0xff55ff55,0xff55aaff,0xffbb77ff,0xffff77bb,JJClient.NAVY,JJClient.BROWN,0xff000000,0xff888888};
- public StyleScreen(int index){super(Component.literal("Estilo HUD"));i=index;}
+ public StyleScreen(int index){super(Component.literal("Estilo HUD · Dodo Client"));i=index;}
  private int w(){return Math.min(360,width-12);} private int l(){return (width-w())/2;} private int t(){return Math.max(2,(height-230)/2);} private int bar(){return w()-145;}
  private boolean hit(double x,double y,int a,int b,int c,int d){return x>=a&&x<a+c&&y>=b&&y<b+d;}
  private void slider(GuiGraphics g,String label,int y,int v,int min,int max){int x=l()+120;g.drawString(font,label,l()+10,y+3,JJClient.CREAM,false);ModsScreen.panel(g,x,y,bar(),12,0xff38251d);int k=(v-min)*bar()/(max-min);if(k>0)g.fill(x,y+2,x+k,y+10,JJClient.GOLD);g.drawString(font,""+v,x+bar()+4,y+2,JJClient.CREAM,false);}
