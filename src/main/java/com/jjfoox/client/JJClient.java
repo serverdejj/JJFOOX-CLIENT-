@@ -21,7 +21,7 @@ public final class JJClient implements ClientModInitializer {
  public void onInitializeClient(){
   load();
   ClientTickEvents.END_CLIENT_TICK.register(c->{
-   boolean down=GLFW.glfwGetKey(c.getWindow().getHandle(),GLFW.GLFW_KEY_RIGHT_SHIFT)==GLFW.GLFW_PRESS;
+   boolean down = com.mojang.blaze3d.platform.InputConstants.isKeyDown(c.getWindow(), GLFW.GLFW_KEY_RIGHT_SHIFT);
    if(down&&!wasDown&&c.screen==null) c.setScreen(new ModsScreen());
    wasDown=down;
   });
